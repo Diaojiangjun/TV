@@ -147,6 +147,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
     private Runnable mR3;
     private Runnable mR4;
     private History mHistory;
+    /** 一起看改速率前用户自己的速度；NaN 表示当前没有同步施加的变速。 */
+    private float syncBaseSpeed = Float.NaN;
+    /** 最近一次施加的同步倍率，用来识别用户是否在此期间手动改了速度。 */
+    private float syncAppliedRate = 1f;
     private boolean fullscreen;
     private boolean webFullscreen;
     private boolean externalPlaybackCompleted;
@@ -666,6 +670,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
     }
 
     @Override
+    protected Float initialPlaybackSpeed() {
+        return mHistory == null ? null : mHistory.getSpeed();
+    }
+
+    @Override
     public void setPlaybackEnding(long endingMs) {
         if (!isWebPlaybackActive() && isPlaybackCurrent()) player().setEnding(endingMs);
     }
@@ -710,7 +719,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
         mBinding.progressLayout.showContent();
         renderFallbackName(item.getName());
         App.removeCallbacks(mR4);
-        setArtwork(item.getPic());
+        renderArtwork(item.getPic());
         checkKeepImg();
         setText(item);
         updateKeep();
@@ -726,7 +735,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
     private void renderVodMetadata(String name, String pic) {
         if (name.isEmpty() && pic.isEmpty()) return;
         if (!name.isEmpty()) renderFallbackName(name);
-        if (!pic.isEmpty()) setArtwork();
+        if (!pic.isEmpty()) renderArtwork(pic);
         updateKeep();
     }
 
@@ -804,7 +813,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
 
     @Override
     public void renderArtwork(String url) {
-        setArtwork(url);
+        ImgUtil.load(this, url, mArtworkTarget);
     }
 
     @Override
@@ -1368,14 +1377,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
         else if (isVisible(mBinding.control.getRoot())) setR1Callback();
     }
 
-    private void setArtwork(String url) {
-        mHistory.setVodPic(url);
-        setArtwork();
-    }
-
-    private void setArtwork() {
-        ImgUtil.load(this, mHistory.getVodPic(), mArtworkTarget);
-    }
 
     private final CustomTarget<Drawable> mArtworkTarget = new CustomTarget<>() {
         @Override
@@ -1458,6 +1459,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
         @Override
         public void onSaveProgress() {
             saveHistory(true);
+        }
+
+        @Override
+        public void onSpeedChanged(float speed) {
+            if (isNativePlaybackCurrent()) mVod.setSpeed(speed);
         }
 
         @Override
@@ -2029,6 +2035,32 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
     }
 
     @Override
+    public boolean isRateSupported() {
+        return service() != null && !player().isEmpty() && player().isSpeedSupported();
+    }
+
+    @Override
+    public void setPlaybackRate(float multiplier) {
+        if (service() == null || player().isEmpty() || !player().isSpeedSupported()) return;
+        // 记住用户自己的速度，同步只在这个基础上做倍率，还原时回到这里
+        if (Float.isNaN(syncBaseSpeed) || userChangedSpeed()) syncBaseSpeed = player().getSpeed();
+        if (Math.abs(multiplier - 1f) < 0.001f) {
+            // 临时变速：不走 setSpeed，否则 0.95x 会被倍速记忆写进历史
+            player().setTransientSpeed(syncBaseSpeed);
+            syncBaseSpeed = Float.NaN;
+            syncAppliedRate = 1f;
+        } else {
+            player().setTransientSpeed(syncBaseSpeed * multiplier);
+            syncAppliedRate = multiplier;
+        }
+    }
+
+    /** 同步期间用户自己拖了速度条，说明基准变了，原来的还原值作废。 */
+    private boolean userChangedSpeed() {
+        return Math.abs(player().getSpeed() - syncBaseSpeed * syncAppliedRate) > 0.02f;
+    }
+
+    @Override
     public String getContentId() {
         if (mHistory == null) return "";
         String name = mHistory.getVodName();
@@ -2076,6 +2108,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, T
 
     @Override
     protected void onDestroy() {
+        // 离开时把同步施加的变速还回去：播放器可能在后台继续放（服务），不能留着 0.95x
+        setPlaybackRate(1f);
         mClock.release();
         saveHistory(true);
         Timer.get().reset();
