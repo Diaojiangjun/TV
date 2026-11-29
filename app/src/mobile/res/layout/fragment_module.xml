@@ -68,6 +68,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" />
 
+            <include
+                android:id="@+id/ocr"
+                layout="@layout/item_module"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/netdisk"
                 android:layout_width="match_parent"
