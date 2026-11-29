@@ -54,7 +54,7 @@ public class RuntimeModuleTest {
             assertEquals(entry.getString("id"), entry.getString("packageName"), "com.fongmi.runtime." + module.id);
             assertEquals(entry.getString("id"), entry.getString("compatibilityId"), module.getCompatibilityId());
         }
-        assertEquals(6, modules.length());
+        assertEquals(RuntimeModule.values().length, modules.length());
     }
 
     @Test
