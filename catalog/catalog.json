@@ -186,6 +186,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ocr",
+      "packageName": "com.fongmi.runtime.ocr",
+      "compatibilityId": "subtitle-ocr-mlkit-v1",
+      "versionCode": 100,
+      "versionName": "1.0.0",
+      "artifacts": [
+        {
+          "abi": "arm64-v8a",
+          "minSdk": 24,
+          "size": 14363895,
+          "sha256": "1429bae9a83b9ef548e87eb5600f15e62235ee4f9c81dfe62e9a672c3cb0a493",
+          "url": "https://github.com/Diaojiangjun/media/releases/download/module/runtime-ocr-1.0.0-arm64-v8a.apk",
+          "mirrors": [
+            "https://ghfast.top/https://github.com/Diaojiangjun/media/releases/download/module/runtime-ocr-1.0.0-arm64-v8a.apk",
+            "https://gh-proxy.com/https://github.com/Diaojiangjun/media/releases/download/module/runtime-ocr-1.0.0-arm64-v8a.apk"
+          ]
+        },
+        {
+          "abi": "armeabi-v7a",
+          "minSdk": 24,
+          "size": 10083577,
+          "sha256": "72bc86e61342c6fd307615eba3a714f54bd4d1785d1eb651efba12c60c42a720",
+          "url": "https://github.com/Diaojiangjun/media/releases/download/module/runtime-ocr-1.0.0-armeabi-v7a.apk",
+          "mirrors": [
+            "https://ghfast.top/https://github.com/Diaojiangjun/media/releases/download/module/runtime-ocr-1.0.0-armeabi-v7a.apk",
+            "https://gh-proxy.com/https://github.com/Diaojiangjun/media/releases/download/module/runtime-ocr-1.0.0-armeabi-v7a.apk"
+          ]
+        }
+      ]
     }
   ]
 }

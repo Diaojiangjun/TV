@@ -23,6 +23,7 @@ MODULES = {
     "bdj": ("libbluray-1.4.1-openjdk8-zero-v1", None),
     # mpv 的 compatibilityId 由原生库哈希在构建期生成，固定值留空表示从模块 APK 的 runtime.json 动态读取
     "mpv": (None, "libplayer.so"),
+    "ocr": ("subtitle-ocr-mlkit-v1", "libmlkit_google_ocr_pipeline.so"),
 }
 LIBRARIES = {
     "python": ("libcrypto_python.so", "libssl_python.so", "libsqlite3_python.so", "libcrypto_chaquopy.so", "libssl_chaquopy.so", "libsqlite3_chaquopy.so", "libpython3.10.so", "libpython3.so", "libchaquopy_java.so"),
@@ -30,9 +31,11 @@ LIBRARIES = {
     "quickjs": ("libquickjs-wrapper.so",),
     "thunder": ("libxl_stat.so", "libxl_thunder_sdk.so"),
     "mpv": ("libmpv.so", "libplayer.so"),
+    "ocr": ("libmlkit_google_ocr_pipeline.so",),
 }
 PYTHON_ASSETS = ("app.imy", "build.json", "bootstrap.imy", "stdlib-common.imy", "stdlib-{abi}.imy", "requirements-common.imy", "requirements-{abi}.imy", "cacert.pem")
-JAVA_ENTRIES = {"python": "com.fongmi.chaquo.RuntimeEntry", "nodejs": "com.fongmi.nodejs.RuntimeEntry", "quickjs": "com.fongmi.quickjs.RuntimeEntry", "thunder": "com.xunlei.downloadlib.RuntimeEntry"}
+JAVA_ENTRIES = {"python": "com.fongmi.chaquo.RuntimeEntry", "nodejs": "com.fongmi.nodejs.RuntimeEntry", "quickjs": "com.fongmi.quickjs.RuntimeEntry", "thunder": "com.xunlei.downloadlib.RuntimeEntry", "ocr": "com.fongmi.ocr.RuntimeEntry"}
+OCR_MODEL_PREFIX = "assets/mlkit-google-ocr-models/"
 BDJ_ARCHIVE = "assets/bdj/runtime.zip"
 BDJ_LIBRARIES = ("libjava.so", "libverify.so", "libzip.so", "libnet.so", "libnio.so", "server/libjvm.so")
 DEFAULT_URL = "https://github.com/Diaojiangjun/media/releases/download/module"
@@ -192,7 +195,7 @@ def verify_payload_path(file, path, module, libraries):
         if path not in libraries:
             raise ValueError(f"{file.name}: invalid runtime library path")
     else:
-        prefix = {"python": "assets/chaquopy/", "quickjs": "assets/js/", "nodejs": "assets/nodejs/"}.get(module)
+        prefix = {"python": "assets/chaquopy/", "quickjs": "assets/js/", "nodejs": "assets/nodejs/", "ocr": OCR_MODEL_PREFIX}.get(module)
         if prefix is None or not path.startswith(prefix) or ".." in path or "\\" in path or "//" in path or path.endswith("/"):
             raise ValueError(f"{file.name}: invalid runtime asset path")
 
@@ -206,6 +209,8 @@ def verify_required_payloads(file, module, abi, libraries, paths):
         raise ValueError(f"{file.name}: Node.js bootstrap is missing")
     if module == "quickjs" and not {"assets/js/lib/net.js", "assets/js/lib/spider.js"} <= paths:
         raise ValueError(f"{file.name}: QuickJS helpers are missing")
+    if module == "ocr" and not any(path.startswith(OCR_MODEL_PREFIX) for path in paths):
+        raise ValueError(f"{file.name}: OCR models are missing")
 
 
 def verify_elf(file, stream, abi):
