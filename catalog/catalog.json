@@ -159,30 +159,30 @@
     {
       "id": "mpv",
       "packageName": "com.fongmi.runtime.mpv",
-      "compatibilityId": "mpv-420e49241a4524fc",
-      "versionCode": 113,
-      "versionName": "1.1.3",
+      "compatibilityId": "mpv-e1053f7cd7e2673e",
+      "versionCode": 115,
+      "versionName": "1.1.5",
       "artifacts": [
         {
           "abi": "arm64-v8a",
           "minSdk": 24,
-          "size": 18219324,
-          "sha256": "7fd5cd1dd1eb0a71c1fb9ce097140865eac4eba2aecb5bd36eb2d0c5da4635cf",
-          "url": "https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.3-arm64-v8a.apk",
+          "size": 18419514,
+          "sha256": "f10dd57136d54699c0c7009b6664178235013956b699f82fcf3153e4c50e0f01",
+          "url": "https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.5-arm64-v8a.apk",
           "mirrors": [
-            "https://ghfast.top/https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.3-arm64-v8a.apk",
-            "https://gh-proxy.com/https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.3-arm64-v8a.apk"
+            "https://ghfast.top/https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.5-arm64-v8a.apk",
+            "https://gh-proxy.com/https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.5-arm64-v8a.apk"
           ]
         },
         {
           "abi": "armeabi-v7a",
           "minSdk": 24,
-          "size": 14976008,
-          "sha256": "9116106b3bd6fb4e9e104d642163ec6d5adb7b94168b916827af19f2b6dd7f14",
-          "url": "https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.3-armeabi-v7a.apk",
+          "size": 15176552,
+          "sha256": "ac033714ba6eb0445538142df42b452e9ea0e6c6fdd7d9df7dd9a588cfe7bbd8",
+          "url": "https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.5-armeabi-v7a.apk",
           "mirrors": [
-            "https://ghfast.top/https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.3-armeabi-v7a.apk",
-            "https://gh-proxy.com/https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.3-armeabi-v7a.apk"
+            "https://ghfast.top/https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.5-armeabi-v7a.apk",
+            "https://gh-proxy.com/https://github.com/Diaojiangjun/media/releases/download/module/runtime-mpv-1.1.5-armeabi-v7a.apk"
           ]
         }
       ]

@@ -3,20 +3,12 @@
   "provenance": {
     "source": {
       "repository": "https://github.com/Diaojiangjun/media.git",
-      "commit": "e9b5847ce6c16ec40536e0ec70cf7011391a4a9c",
+      "commit": "0f26ad47b3eac3f5e57d3720c5506905610bcbae",
       "branch": "release-1.11.0-fongmi",
-      "dirty": true,
+      "dirty": false,
       "gradle": "9.1.0",
-      "worktreePatch": {
-        "file": "player-libs.patch",
-        "sha256": "ce25d74369cc44f227bd12f9c1351d210e50a01111a95472ff37d08a6d2812ac"
-      },
-      "untrackedFiles": [
-        {
-          "path": "libraries/decoder_ffmpeg/src/main/jniLibs/arm64-v8a/libffmpeg.so",
-          "size": 24673752
-        }
-      ]
+      "worktreePatch": null,
+      "untrackedFiles": []
     },
     "toolchain": {
       "ndk": "29.0.14206865",
@@ -46,8 +38,8 @@
   },
   "artifacts": {
     "lib-common": {
-      "size": 685492,
-      "sha256": "fb7b1b772a9b12eafa80554ff21567bc021a22ecfef01182bf8cca783a54f0c9",
+      "size": 686545,
+      "sha256": "df260177654d409b72ca0c66fe7597a262f5a2689a1ff44c4d4d95970750f950",
       "natives": {},
       "provenance": null
     },
@@ -82,16 +74,16 @@
       "provenance": null
     },
     "lib-decoder-ffmpeg": {
-      "size": 28441638,
-      "sha256": "33903916a1a85b3522a07106576c1bc268b8dbbd147e7ca10223222f9b4e14c2",
+      "size": 28529355,
+      "sha256": "707ca96217d2b582494705737bbc22114ed34b114a7c12dc76ea36649d9f17f1",
       "natives": {
         "arm64-v8a": {
-          "libffmpeg.so": "cc934a94189af7ffb7dadbb455c502387640e19161332bcf258e2dd3c073b32a",
+          "libffmpeg.so": "361305f247057f7dfb0b3efbf4be7905aa73e0a33039be27353e1e2570e72036",
           "libffmpegDoviJNI.so": "ed89cc982a179eaf074c852f4d99a86f69a6858fd5b1cf4db1b42d0f59dc4bd6",
           "libffmpegJNI.so": "a445b46ba306da1b619bf8ce3959e75a2c60d5eff3d77e5ecc8344fac833a3aa"
         },
         "armeabi-v7a": {
-          "libffmpeg.so": "50c24a80e93459149b1635b363fd0558de7cd7a1b1b7f39c7fba396e7d4f53ff",
+          "libffmpeg.so": "272696b0a4f897b3efb42cea8ed50922cdfae6a8624bd3ab6ef4158f758181f4",
           "libffmpegDoviJNI.so": "dcfe732385c915a1bf6d6616112b0ad9a7e4936f93727b734ced05bb0d34a257",
           "libffmpegJNI.so": "ce6b8bea8bd0cd7138d39b7b8637edb7bc91b628267222fe7cae711b5bcf3684"
         }
@@ -160,8 +152,8 @@
       "provenance": null
     },
     "lib-exoplayer": {
-      "size": 1824821,
-      "sha256": "4b67c87068f35415d7c39e7407fe057fa6bef38ac1b1d9b489984289c32aed36",
+      "size": 1830755,
+      "sha256": "0042d3c336f2cc7ed07b0443584deb9505d9a03069875ae84f42e7a4bc2a3870",
       "natives": {},
       "provenance": null
     },
@@ -178,18 +170,18 @@
       "provenance": null
     },
     "lib-mpvplayer": {
-      "size": 15306504,
-      "sha256": "ca0a6dcedbba498cd149daec6d9677f2f4be8f7a20b17018efe126f01e8d425b",
+      "size": 15474971,
+      "sha256": "7513b240ebb28d7c1ec2a4fc6921a9f514487ceca2ca34f923a34bb2de5f7576",
       "natives": {
         "arm64-v8a": {
           "libc++_shared.so": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
-          "libmpv.so": "fdd432e9d187326081629794114e4a85769e22592b927aba54a0fe99e485f3de",
-          "libplayer.so": "a5483debe6d8629c11b863a9b5c5a9388882c6b76fbda08bd3109f5e383f82d8"
+          "libmpv.so": "b5ef371c65a7c726da229c5d33eca339c116a53a3e44dbe1508b55cd3c45559b",
+          "libplayer.so": "0fcaca5bf16db4f1f25679afaad691785572b39443d09c05b6924423634db392"
         },
         "armeabi-v7a": {
           "libc++_shared.so": "38331a1efcb446eb1a0db440a8db8f41fa4fb698d15c061ab8c491426531c2c0",
-          "libmpv.so": "c7b7b9f29ad76e45d4542e827ebb4dc4f52f5ed31fa5656f6db3f1b0ed03a640",
-          "libplayer.so": "9a1f5ba2556c15f312d63c2e6f0f90aae9b615c361b7e5dcb82ada405663334d"
+          "libmpv.so": "5a4fd2f5f55840d2acdcd29c3d9f5a2aff1ec5fcfde0da89d8d80daa6b6d822b",
+          "libplayer.so": "092e53431af759f7c69ce76ae980244104341f5f736472e545dd273e483f1fd1"
         }
       },
       "provenance": null
@@ -201,8 +193,8 @@
       "provenance": null
     },
     "lib-ui": {
-      "size": 374844,
-      "sha256": "a93876ba75d66153fe0abf2491dca691b23ba26789dc4e9f5bc9847148248d7f",
+      "size": 375050,
+      "sha256": "12cf5a9b8a24ebc062f45d273e2414d4e81c37aafa12ba0712eadf0b654c9e62",
       "natives": {},
       "provenance": null
     },
