@@ -35,6 +35,20 @@ public class SyncPlaySession {
 
         void setPaused(boolean paused);
 
+        /** 是否支持变速：不支持就只能靠 seek 两级纠偏，不能降速或微调。 */
+        default boolean isRateSupported() {
+            return false;
+        }
+
+        /**
+         * 施加相对倍率，1.0 表示还原用户自己的速度。
+         *
+         * <p>传相对值而不是绝对速率，是因为用户可能本来就在 1.5 倍速看，
+         * 同步只应该在这个基础上做 ±0.5% / 0.95x 的微调，不能把用户的设置改掉。
+         */
+        default void setPlaybackRate(float multiplier) {
+        }
+
         /** 形如「庆余年#第1集」，用于和其他端对齐同一集。 */
         String getContentId();
 
@@ -86,12 +100,13 @@ public class SyncPlaySession {
     private WeakReference<Host> host = new WeakReference<>(null);
     private final RoomMembers members = new RoomMembers();
     private final ChatLog chat = new ChatLog();
+    /** 纠偏决策与播放器解耦，会话只负责把动作落到播放器上。 */
+    private final SyncCorrection correction = new SyncCorrection();
     private final CopyOnWriteArrayList<Observer> observers = new CopyOnWriteArrayList<>();
     private volatile SyncBackend client;
     private volatile State state = State.IDLE;
     private volatile String room = "";
     private volatile long latencyMs;
-    private volatile long lastApplyTime;
     private volatile boolean userClosed;
     private int reconnectAttempts;
     private boolean reconnectScheduled;
@@ -217,6 +232,10 @@ public class SyncPlaySession {
         SyncBackend current = client;
         client = null;
         if (current != null) current.close();
+        // 离开房间必须把速度还回去，否则用户会莫名停在 0.95x
+        correction.reset();
+        Host value = host.get();
+        if (value != null) post(() -> value.setPlaybackRate(1f));
         state = State.IDLE;
         room = "";
         latencyMs = 0;
@@ -240,7 +259,6 @@ public class SyncPlaySession {
     public void onLocalSeek() {
         SyncBackend current = client;
         Host value = host.get();
-        lastApplyTime = System.currentTimeMillis();
         if (current == null || value == null || state != State.CONNECTED) return;
         current.sendState(value.getPositionMs() / 1000.0, value.isPaused(), true);
     }
@@ -270,25 +288,37 @@ public class SyncPlaySession {
         Host value = host.get();
         SyncBackend current = client;
         if (value == null || current == null || !value.isPlaybackActive()) return;
-        long now = System.currentTimeMillis();
         boolean playing = !paused;
         long target = Math.max(0, (long) ((positionSec + (playing ? current.getForwardDelay() : 0)) * 1000));
-        long delta = target - value.getPositionMs();
-        long guard = doSeek ? SyncTuning.SEEK_GUARD_MS : SyncTuning.DRIFT_GUARD_MS;
-        if (Math.abs(delta) > guard && (doSeek || now - lastApplyTime > SyncTuning.APPLY_COOLDOWN_MS)) {
-            lastApplyTime = now;
-            post(() -> value.seekToPosition(target));
+        // 正数代表本机跑在前面，与参考客户端的 diff 方向一致
+        long diff = value.getPositionMs() - target;
+        SyncCorrection.Outcome outcome = correction.decide(diff, target, paused, doSeek, value.isRateSupported(), System.currentTimeMillis());
+        switch (outcome.getKind()) {
+            case SEEK:
+                long seekTo = outcome.getSeekToMs();
+                // 硬跳之前先还原速度，否则跳完还挂在 0.95x 上
+                post(() -> {
+                    value.setPlaybackRate(1f);
+                    value.seekToPosition(seekTo);
+                });
+                break;
+            case RATE:
+                float rate = outcome.getRate();
+                post(() -> value.setPlaybackRate(rate));
+                break;
+            default:
+                break;
         }
-        if (value.isPaused() != paused) {
-            lastApplyTime = now;
-            post(() -> value.setPaused(paused));
-        }
+        if (value.isPaused() != paused) post(() -> value.setPaused(paused));
     }
 
     private void applyFile(String name) {
         Host value = host.get();
         if (value == null || Texts.isEmpty(name)) return;
         if (name.equals(value.getContentId())) return;
+        // 换片后播放器会重新加载，纠偏状态和速度都要从干净状态开始
+        correction.reset();
+        post(() -> value.setPlaybackRate(1f));
         if (!config.isFollowEpisode()) {
             // 关闭跟随时仍然提示，但不自动切集
             post(() -> value.notifyContent(name));
@@ -360,6 +390,7 @@ public class SyncPlaySession {
         public void onConnected(String username, String roomName, String motd) {
             members.reset(username);
             chat.clear();
+            correction.reset();
             state = State.CONNECTED;
             room = roomName;
             reconnectAttempts = 0;
