@@ -176,6 +176,11 @@
             android:windowSoftInputMode="adjustPan" />
 
         <activity
+            android:name=".ui.activity.WebToolActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.activity.FileActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout" />
 

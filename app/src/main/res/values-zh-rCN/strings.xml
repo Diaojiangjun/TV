@@ -645,4 +645,10 @@
     <string name="dialog_min_choices">请选择至少 %1$d 个选项</string>
     <string name="dialog_max_choices">请选择最多 %1$d 个选项</string>
 
+    <string name="web_tool_open">网页工具</string>
+    <string name="web_tool_channel">网页工具</string>
+    <string name="web_tool_running">网页工具运行中</string>
+    <string name="web_tool_running_text">应用已在后台保持运行，浏览器可继续访问 %1$s。</string>
+    <string name="web_tool_stop">停止</string>
+
 </resources>

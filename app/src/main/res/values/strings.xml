@@ -671,4 +671,10 @@
     <string name="dialog_min_choices">Select at least %1$d options</string>
     <string name="dialog_max_choices">Select at most %1$d options</string>
 
+    <string name="web_tool_open">Web tools</string>
+    <string name="web_tool_channel">Web tools</string>
+    <string name="web_tool_running">Web tools are running</string>
+    <string name="web_tool_running_text">The app stays awake in the background so the browser can keep using %1$s.</string>
+    <string name="web_tool_stop">Stop</string>
+
 </resources>

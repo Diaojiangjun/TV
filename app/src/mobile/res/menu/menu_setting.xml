@@ -9,4 +9,11 @@
         app:iconTint="@color/white"
         app:showAsAction="always" />
 
+    <item
+        android:id="@+id/webTools"
+        android:icon="@drawable/ic_action_web"
+        android:title="@string/web_tool_open"
+        app:iconTint="@color/white"
+        app:showAsAction="always" />
+
 </menu>

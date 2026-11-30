@@ -10,6 +10,7 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogPhoneConnectBinding;
 import com.fongmi.android.tv.server.Server;
+import com.fongmi.android.tv.service.WebToolService;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.QRCode;
@@ -32,6 +33,7 @@ public class LocalConnectDialog extends BaseAlertDialog {
             Notify.show(R.string.server_start_failed);
             return;
         }
+        WebToolService.start(activity);
         Bundle args = new Bundle();
         args.putString("tab", tab);
         LocalConnectDialog dialog = new LocalConnectDialog();

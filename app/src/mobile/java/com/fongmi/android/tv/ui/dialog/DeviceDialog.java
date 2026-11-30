@@ -20,6 +20,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Device;
 import com.fongmi.android.tv.databinding.DialogDeviceBinding;
 import com.fongmi.android.tv.dlna.DLNACastManager;
+import com.fongmi.android.tv.service.WebToolService;
 import com.fongmi.android.tv.ui.activity.ScanActivity;
 import com.fongmi.android.tv.ui.adapter.DeviceAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
@@ -27,9 +28,11 @@ import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.RemoteDeviceUrl;
 import com.fongmi.android.tv.utils.ScanTask;
+import com.github.catvod.utils.Util;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public abstract class DeviceDialog extends BaseBottomSheetDialog implements DeviceAdapter.OnClickListener, ScanTask.Listener, DLNACastManager.DeviceListener {
 
@@ -174,6 +177,7 @@ public abstract class DeviceDialog extends BaseBottomSheetDialog implements Devi
     }
 
     protected void openBrowser(String address, String path) {
+        if (isLocal(address)) WebToolService.start(requireContext());
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(path == null ? address : RemoteDeviceUrl.page(address, path))));
         } catch (ActivityNotFoundException e) {
@@ -181,6 +185,13 @@ public abstract class DeviceDialog extends BaseBottomSheetDialog implements Devi
         } catch (IllegalArgumentException e) {
             Notify.show(R.string.device_address_invalid);
         }
+    }
+
+    private boolean isLocal(String address) {
+        String host = Uri.parse(address).getHost();
+        if (host == null) return false;
+        host = host.toLowerCase(Locale.ROOT);
+        return host.equals("127.0.0.1") || host.equals("localhost") || host.equals(Util.getIp().toLowerCase(Locale.ROOT));
     }
 
     @Override

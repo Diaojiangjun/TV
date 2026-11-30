@@ -28,7 +28,9 @@ import com.fongmi.android.tv.impl.LiveListener;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
+import com.fongmi.android.tv.ui.activity.WebToolActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.DeviceConnectDialog;
@@ -144,9 +146,26 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
     }
 
     private boolean onMenuItemClick(MenuItem item) {
-        if (item.getItemId() != R.id.deviceConnect) return false;
-        DeviceConnectDialog.show(requireActivity());
-        return true;
+        if (item.getItemId() == R.id.deviceConnect) {
+            DeviceConnectDialog.show(requireActivity());
+            return true;
+        }
+        if (item.getItemId() == R.id.webTools) {
+            openWebTools();
+            return true;
+        }
+        return false;
+    }
+
+    private void openWebTools() {
+        PermissionUtil.requestLocalNetwork(this, granted -> {
+            if (!granted || getView() == null) return;
+            if (!Server.get().start()) {
+                Notify.show(R.string.server_start_failed);
+                return;
+            }
+            WebToolActivity.start(requireActivity());
+        });
     }
 
     @Override
