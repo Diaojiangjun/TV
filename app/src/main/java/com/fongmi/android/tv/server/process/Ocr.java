@@ -33,6 +33,8 @@ public final class Ocr {
     private static final long MAX_BITMAP_PIXELS = 8_294_400;
     private static final Set<String> IMAGE_TYPES = Set.of("image/png", "image/jpeg", "image/bmp");
     private static final String AUTO = "auto";
+    private static final int MIN_KANA = 2;
+    private static final int KANA_RATIO_PERCENT = 30;
     private static final Map<String, Model> MODELS = Map.of("latin", Model.LATIN, "chinese", Model.CHINESE, "japanese", Model.JAPANESE);
     private static final Pattern LOCAL_HOST = Pattern.compile("(?:127\\.0\\.0\\.1|localhost|\\[::1\\])(?::[0-9]{1,5})?", Pattern.CASE_INSENSITIVE);
     private static final Semaphore RECOGNITION_SLOT = new Semaphore(1);
@@ -154,13 +156,27 @@ public final class Ocr {
     }
 
     private Recognition recognizeAutomatically(OcrRuntime runtime, Bitmap bitmap) throws IOException {
+        // 日文模型在纯中文图片上偶尔会把个别汉字误认成假名，只凭一个假名就判定日文会让整张图走错模型
         Recognition japanese = recognizeModel(runtime, bitmap, Model.JAPANESE);
-        if (japanese.text().codePoints().anyMatch(this::isKana)) return japanese;
+        if (isJapanese(japanese.text())) return japanese;
         Recognition chinese = recognizeModel(runtime, bitmap, Model.CHINESE);
         return chinese.text().isEmpty() ? japanese : chinese;
     }
 
-    private boolean isKana(int codePoint) {
+    static boolean isJapanese(String text) {
+        int kana = 0;
+        int letters = 0;
+        for (int i = 0; i < text.length(); ) {
+            int codePoint = text.codePointAt(i);
+            i += Character.charCount(codePoint);
+            if (!Character.isLetter(codePoint)) continue;
+            letters++;
+            if (isKana(codePoint)) kana++;
+        }
+        return kana >= MIN_KANA && kana * 100 >= letters * KANA_RATIO_PERCENT;
+    }
+
+    private static boolean isKana(int codePoint) {
         Character.UnicodeScript script = Character.UnicodeScript.of(codePoint);
         return Character.isLetter(codePoint) && (script == Character.UnicodeScript.HIRAGANA || script == Character.UnicodeScript.KATAKANA);
     }

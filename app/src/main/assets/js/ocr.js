@@ -150,7 +150,7 @@ function initOcr() {
         const controller = new AbortController();
         setRecognitionRequest(controller);
         showStatus('ocrRunning');
-        const timeout = setTimeout(() => controller.abort(), 40000);
+        const timeout = setTimeout(() => controller.abort(), 20000);
         try {
             const response = await fetch('/ocr?model=auto', {
                 method: 'POST', headers: {'Content-Type': type}, body: image, signal: controller.signal
@@ -158,7 +158,7 @@ function initOcr() {
             const body = await response.json();
             if (request === controller) showRecognition(response.ok, body);
         } catch {
-            if (request === controller) showStatus('ocrFailed', true);
+            if (request === controller) showStatus(controller.signal.aborted ? 'ocrTimeout' : 'ocrFailed', true);
         } finally {
             clearTimeout(timeout);
             if (request === controller) setRecognitionRequest(null);

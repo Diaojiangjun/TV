@@ -46,7 +46,7 @@ public class ModuleFragment extends BaseFragment {
         mBinding.netdisk.setOnClickListener(view -> ModuleUtil.openNetdisk(requireContext()));
         models = new ModuleViewModel[]{ModuleViewModel.get(getRoot(), RuntimeModule.BDJ), ModuleViewModel.get(getRoot(), RuntimeModule.PYTHON), ModuleViewModel.get(getRoot(), RuntimeModule.NODEJS), ModuleViewModel.get(getRoot(), RuntimeModule.QUICKJS), ModuleViewModel.get(getRoot(), RuntimeModule.THUNDER), ModuleViewModel.get(getRoot(), RuntimeModule.MPV), ModuleViewModel.get(getRoot(), RuntimeModule.OCR)};
         items = new ItemModuleBinding[]{mBinding.bdj, mBinding.python, mBinding.nodejs, mBinding.quickjs, mBinding.thunder, mBinding.mpv, mBinding.ocr};
-        for (int i = 0; i < items.length; i++) bind(items[i], models[i], i);
+        for (int i = 0; i < items.length; i++) bind(items[i], models[i]);
     }
 
     private boolean onCheck(MenuItem item) {
@@ -54,19 +54,18 @@ public class ModuleFragment extends BaseFragment {
         return true;
     }
 
-    private void bind(ItemModuleBinding binding, ModuleViewModel model, int index) {
+    private void bind(ItemModuleBinding binding, ModuleViewModel model) {
         binding.icon.setImageResource(model.getIcon());
         binding.title.setText(model.getTitle());
-        binding.getRoot().setOnClickListener(view -> select(index));
+        binding.getRoot().setOnClickListener(view -> select(model));
         model.getState().observe(getViewLifecycleOwner(), state -> render(binding, model, state));
     }
 
-    private void select(int index) {
-        ModuleViewModel model = models[index];
+    private void select(ModuleViewModel model) {
         ModuleViewModel.State state = model.getState().getValue();
         if (state.isPending()) confirmInstallation(model, state);
         else if (state.canInstall()) model.install();
-        else ModuleDialog.create(index).show(getRoot());
+        else ModuleDialog.create(model.getModule()).show(getRoot());
     }
 
     private void confirmInstallation(ModuleViewModel model, ModuleViewModel.State state) {
