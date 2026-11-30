@@ -24,8 +24,8 @@ android {
         applicationId "com.fongmi.android.tv"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
-        versionCode 589
-        versionName "5.8.9"
+        versionCode 590
+        versionName "5.9.0"
         buildConfigField "String", "RUNTIME_NETDISK_URL", "\"${providers.gradleProperty('tvRuntimeNetdisk').getOrElse('https://pan.quark.cn/s/5e4b118674a0')}\""
         buildConfigField "String", "UPDATE_REPO", "\"${providers.gradleProperty('tvUpdateRepo').getOrElse('Diaojiangjun/TV')}\""
         manifestPlaceholders.runtimeCatalog = runtimeCatalogMirror ? "${runtimeCatalog}|${runtimeCatalogMirror}" : runtimeCatalog
