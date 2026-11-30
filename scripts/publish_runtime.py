@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import runtime_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("python", "nodejs", "quickjs", "thunder", "bdj", "mpv")
+MODULES = ("python", "nodejs", "quickjs", "thunder", "bdj", "mpv", "ocr")
 ABIS = (("arm64", "arm64_v8a"), ("arm32", "armeabi_v7a"))
 
 
@@ -31,12 +31,21 @@ def run(command, cwd=ROOT):
     subprocess.run(command, cwd=cwd, check=True)
 
 
+# OCR 模块来自上游产物重签名，不由 runtime 工程构建，直接使用 staging 中已有的 APK
+FINALIZED = ("ocr",)
+
+
 def collect(staging):
     staging.mkdir(parents=True, exist_ok=True)
     missing = []
     for module in MODULES:
         for flavor, abi in ABIS:
-            source = ROOT / "runtime" / "build" / module / "outputs" / "apk" / flavor / "release" / f"runtime-{module}-{abi}.apk"
+            name = f"runtime-{module}-{abi}.apk"
+            if module in FINALIZED:
+                if not (staging / name).is_file():
+                    missing.append(staging / name)
+                continue
+            source = ROOT / "runtime" / "build" / module / "outputs" / "apk" / flavor / "release" / name
             if not source.is_file():
                 missing.append(source)
                 continue
